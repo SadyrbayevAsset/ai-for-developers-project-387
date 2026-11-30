@@ -1,6 +1,4 @@
 {
-  "model": "opencode/deepseek-v4.1-flash",
-  "mentions": ["/oc", "/opencode"],
   "permission": {
     "external_directory": "deny"
   },

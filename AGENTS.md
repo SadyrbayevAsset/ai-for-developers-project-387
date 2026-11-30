@@ -47,6 +47,7 @@ npm run check        # Запустить lint, typecheck и test
 
 ### Вызов
 
+- Action: `anomalyco/opencode/github@latest`.
 - Команды: `/oc`, `/opencode`.
 - Автор: только владелец репозитория (`SadyrbayevAsset`).
 - Боты игнорируются.

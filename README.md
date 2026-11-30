@@ -79,9 +79,11 @@ npm run install:all
 
 ### Модель и конфигурация
 
+- **Action:** `anomalyco/opencode/github@latest`.
 - **Модель:** `opencode/deepseek-v4.1-flash`.
+- **Команды:** `/oc`, `/opencode`.
 - **Ключ модели:** хранится в GitHub Secrets под именем `OPENCODE_API_KEY`.
-- **Конфигурация:** `opencode.json` в корне репозитория.
+- **Конфигурация:** `opencode.json` в корне репозитория содержит скиллы и ограничения.
 - **Скиллы:** проектные скиллы лежат в `.agents/skills/` и `docs/agents/`.
 - **Права:** `contents: read`, `id-token: write`, `issues: write`, `pull-requests: write`.
 - **Ограничения:** агент запускается только от имени владельца репозитория, игнорирует комментарии ботов, не выходит за пределы репозитория (`external_directory: deny`).
