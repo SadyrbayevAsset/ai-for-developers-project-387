@@ -7,13 +7,11 @@ dist/
 build/
 *.tsbuildinfo
 
-# Environment
+# Environment and agent secrets
 .env
 .env.local
 .env.*.local
-
-# Agent configuration with secrets
-opencode.json
+opencode.json.local
 
 # IDE
 .idea/

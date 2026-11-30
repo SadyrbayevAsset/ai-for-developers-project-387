@@ -41,6 +41,31 @@ npm run typecheck    # Проверить типы
 npm run check        # Запустить lint, typecheck и test
 ```
 
+## GitHub Agent
+
+В репозитории настроен OpenCode GitHub App. Воркфлоу `.github/workflows/opencode.yml` запускается на новые комментарии в issues и pull request review comments.
+
+### Вызов
+
+- Команды: `/oc`, `/opencode`.
+- Автор: только владелец репозитория (`SadyrbayevAsset`).
+- Боты игнорируются.
+
+### Доступные скиллы
+
+- `to-spec` — оформить спецификацию по обсуждению.
+- `to-tickets` — разбить спецификацию на тикеты в GitHub Issues.
+- `implement-spec` — реализовать согласованные тикеты.
+
+Скиллы находятся в `.agents/skills/`. Настройки трекера — в `docs/agents/`.
+
+### Права и ограничения
+
+- `contents: read`, `id-token: write`, `issues: write`, `pull-requests: write`.
+- `persist-credentials: false` у checkout.
+- `external_directory: deny` в `opencode.json`.
+- `timeout-minutes: 15`, `concurrency` по номеру issue/PR.
+
 ## Agent skills
 
 ### Issue tracker

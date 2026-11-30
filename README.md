@@ -62,6 +62,35 @@ cd ai-for-developers-project-387
 npm run install:all
 ```
 
+## GitHub Agent
+
+В репозитории установлено приложение [OpenCode Agent](https://github.com/apps/opencode-agent). Агент отвечает на команды в issues и pull request review comments.
+
+### Вызов агента
+
+- `/oc` или `/opencode` — запуск агента в комментарии.
+- Пример: `/oc explain this issue` или `/oc запусти скилл to-spec по обсуждению этого issue`.
+
+### Назначение
+
+- Разбор обращений пользователя и оформление спецификаций (`to-spec`).
+- Создание связанных тикетов в GitHub Issues (`to-tickets`).
+- Реализация согласованных тикетов (`implement-spec`).
+
+### Модель и конфигурация
+
+- **Модель:** `opencode/deepseek-v4.1-flash`.
+- **Ключ модели:** хранится в GitHub Secrets под именем `OPENCODE_API_KEY`.
+- **Конфигурация:** `opencode.json` в корне репозитория.
+- **Скиллы:** проектные скиллы лежат в `.agents/skills/` и `docs/agents/`.
+- **Права:** `contents: read`, `id-token: write`, `issues: write`, `pull-requests: write`.
+- **Ограничения:** агент запускается только от имени владельца репозитория, игнорирует комментарии ботов, не выходит за пределы репозитория (`external_directory: deny`).
+
+### Где смотреть результаты
+
+- Ответ агента появляется комментарием в том же issue/PR.
+- Прогон воркфлоу доступен в разделе **Actions → OpenCode Agent**.
+
 ## Как открыть приложение
 
 Приложение можно запустить локально через Docker:

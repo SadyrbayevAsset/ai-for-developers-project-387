@@ -1,0 +1,12 @@
+{
+  "model": "opencode/deepseek-v4.1-flash",
+  "mentions": ["/oc", "/opencode"],
+  "permission": {
+    "external_directory": "deny"
+  },
+  "skills": [
+    ".agents/skills/to-spec",
+    ".agents/skills/to-tickets",
+    ".agents/skills/implement-spec"
+  ]
+}
