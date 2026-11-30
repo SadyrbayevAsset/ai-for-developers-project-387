@@ -1,0 +1,47 @@
+{
+  "name": "ai-for-developers-project-387",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Сервис для бронирования времени звонков (продолжение проекта)",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "install:all": "npm ci && npm run install:backend && npm run install:frontend && npm run install:typespec",
+    "install:backend": "cd backend && npm ci",
+    "install:frontend": "cd frontend && npm ci",
+    "install:typespec": "cd typespec && npm ci",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:typespec && npm run build:backend && npm run build:frontend",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "build:typespec": "cd typespec && npm run build",
+    "generate": "npm run generate:typespec && npm run generate:sdk",
+    "generate:typespec": "cd typespec && npm run build",
+    "generate:sdk": "cd frontend && npx openapi-typescript ../openapi/openapi.yaml -o src/generated/sdk.ts",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "test:e2e": "cd e2e && npx playwright test",
+    "test:e2e:ci": "concurrently --kill-others --success first \"npm run dev:backend\" \"npm run dev:frontend\" \"npx wait-on http://localhost:3000/health http://localhost:5173 && npm run test:e2e\"",
+    "lint": "npm run lint:backend && npm run lint:frontend && npm run lint:typespec",
+    "lint:backend": "cd backend && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:typespec": "cd typespec && npm run lint",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:frontend && npm run typecheck:typespec",
+    "typecheck:backend": "cd backend && npm run typecheck",
+    "typecheck:frontend": "cd frontend && npm run typecheck",
+    "typecheck:typespec": "cd typespec && npm run typecheck",
+    "check": "npm run lint && npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^9.2.5",
+    "husky": "^9.1.7",
+    "wait-on": "^9.5.1"
+  }
+}
