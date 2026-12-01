@@ -51,6 +51,7 @@ npm run check        # Запустить lint, typecheck и test
 - Команды: `/oc`, `/opencode`.
 - Автор: только владелец репозитория (`SadyrbayevAsset`).
 - Боты игнорируются.
+- Секреты: `OPENCODE_API_KEY` и `GITHUB_TOKEN`.
 
 ### Доступные скиллы
 

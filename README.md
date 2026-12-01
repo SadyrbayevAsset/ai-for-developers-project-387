@@ -83,6 +83,7 @@ npm run install:all
 - **Модель:** `opencode/deepseek-v4.1-flash`.
 - **Команды:** `/oc`, `/opencode`.
 - **Ключ модели:** хранится в GitHub Secrets под именем `OPENCODE_API_KEY`.
+- **GitHub токен:** `GITHUB_TOKEN` передаётся action для доступа к API репозитория.
 - **Конфигурация:** `opencode.json` в корне репозитория содержит скиллы и ограничения.
 - **Скиллы:** проектные скиллы лежат в `.agents/skills/` и `docs/agents/`.
 - **Права:** `contents: read`, `id-token: write`, `issues: write`, `pull-requests: write`.
