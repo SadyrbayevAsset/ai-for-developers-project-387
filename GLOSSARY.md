@@ -22,6 +22,10 @@ A calendar interval available for booking. A slot length equals the selected mee
 
 A reservation of a slot by a guest. Includes the guest's name and contact information. The same time cannot be booked twice.
 
+## Topic
+
+An optional free-text description of what a guest wants to discuss during a booking («тема разговора»), shown to the calendar owner next to the booking. Limited to 200 characters; surrounding whitespace is trimmed, and an empty value means no topic was provided.
+
 ## Home page
 
 The landing page at `/`. It explains the service and contains a call-to-action that leads to the booking flow.
