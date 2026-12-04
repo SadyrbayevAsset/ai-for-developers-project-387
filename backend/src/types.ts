@@ -17,4 +17,5 @@ export interface Booking {
   end: string;
   guestName: string;
   guestEmail: string;
+  topic?: string;
 }
