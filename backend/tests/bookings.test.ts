@@ -243,6 +243,41 @@ describe('bookings', () => {
     expect(response.statusCode).toBe(400);
   });
 
+  it.each([
+    ['a non-string topic', 123],
+    ['a topic longer than 200 characters after trimming', `  ${'a'.repeat(201)}  `],
+  ])(
+    'returns 400 instead of 409 for a conflicting slot with %s',
+    async (_label, topic) => {
+      const { id } = await createMeetingType(60);
+
+      await app.inject({
+        method: 'POST',
+        url: '/bookings',
+        payload: {
+          meetingTypeId: id,
+          start: '2026-12-01T10:00:00.000Z',
+          guestName: 'Alice',
+          guestEmail: 'alice@example.com',
+        },
+      });
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/bookings',
+        payload: {
+          meetingTypeId: id,
+          start: '2026-12-01T10:00:00.000Z',
+          guestName: 'Bob',
+          guestEmail: 'bob@example.com',
+          topic,
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+    }
+  );
+
   it('lists topics only for bookings that have them', async () => {
     const { id } = await createMeetingType(30);
 

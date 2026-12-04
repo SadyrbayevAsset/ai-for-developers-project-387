@@ -58,6 +58,11 @@ export async function bookingRoutes(app: FastifyInstance) {
 
       const bookingEnd = new Date(bookingStart.getTime() + meetingType.durationMinutes * 60_000);
 
+      const normalizedTopic = normalizeTopic(topic);
+      if (!normalizedTopic.ok) {
+        return reply.status(400).send({ error: normalizedTopic.error });
+      }
+
       const hasConflict = bookings.some((existing) => {
         const existingStart = new Date(existing.start);
         const existingEnd = new Date(existing.end);
@@ -69,11 +74,6 @@ export async function bookingRoutes(app: FastifyInstance) {
           code: 'BOOKING_CONFLICT',
           message: 'Selected time slot overlaps with an existing booking',
         });
-      }
-
-      const normalizedTopic = normalizeTopic(topic);
-      if (!normalizedTopic.ok) {
-        return reply.status(400).send({ error: normalizedTopic.error });
       }
 
       const booking: Booking = {
