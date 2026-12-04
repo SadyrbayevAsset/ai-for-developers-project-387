@@ -142,7 +142,7 @@ export function AdminPage() {
           {bookings.map((booking) => {
             const type = meetingTypes.find((t) => t.id === booking.meetingTypeId);
             return (
-              <div key={booking.id} className="rounded-lg border p-4" data-testid={`booking-${booking.id}`}>
+              <div key={booking.id} className="rounded-lg border p-4" data-testid={`booking-card-${booking.id}`}>
                 <p className="font-semibold">{formatBookingTime(booking.start)}</p>
                 <p className="text-sm text-muted-foreground">
                   {type?.name ?? "Неизвестный тип"} — {booking.guestName}

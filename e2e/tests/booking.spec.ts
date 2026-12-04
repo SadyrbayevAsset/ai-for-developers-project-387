@@ -44,7 +44,7 @@ async function bookSlot(
 }
 
 function bookingCard(page: Page, guestName: string) {
-  return page.locator('[data-testid^="booking-"]').filter({ hasText: guestName });
+  return page.locator('[data-testid^="booking-card-"]').filter({ hasText: guestName });
 }
 
 test("guest can book a slot and owner sees it without a topic", async ({ page }) => {
