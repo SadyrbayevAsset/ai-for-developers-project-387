@@ -64,7 +64,7 @@ npm run install:all
 
 ## GitHub Agent
 
-В репозитории установлено приложение [OpenCode Agent](https://github.com/apps/opencode-agent). Агент отвечает на команды в issues и pull request review comments.
+В репозитории установлено приложение [OpenCode Agent](https://github.com/apps/opencode-agent). Агент отвечает на команды в issues и pull request review comments, а также автоматически разбирает новые обращения.
 
 ### Вызов агента
 
@@ -104,7 +104,7 @@ Workflow `.github/workflows/opencode.yml` проверяет бюджет зап
 
 ### Автоматический триаж новых обращений
 
-Workflow также срабатывает при открытии нового issue:
+Workflow `.github/workflows/triage.yml` срабатывает при открытии нового issue:
 
 - запускается только для issues, созданных владельцем репозитория (`SadyrbayevAsset`);
 - игнорирует ботов;

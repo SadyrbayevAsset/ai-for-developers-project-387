@@ -1,0 +1,47 @@
+name: OpenCode Triage
+
+on:
+  issues:
+    types: [opened]
+
+concurrency:
+  group: opencode-triage-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >
+      github.event.issue.user.type != 'Bot' &&
+      github.event.issue.user.login == 'SadyrbayevAsset' &&
+      !contains(github.event.issue.labels.*.name, 'ready-for-agent')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run OpenCode triage agent
+        uses: anomalyco/opencode/github@latest
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          model: opencode/deepseek-v4.1-flash
+          mentions: /oc,/opencode
+          prompt: |
+            You are triaging a new GitHub issue in a calendar booking application.
+            Read the issue title and body, check the existing codebase if needed,
+            and leave a concise comment in Russian with:
+            - category (bug/enhancement/question);
+            - brief assessment of whether the request is clear and feasible;
+            - 1–3 clarifying questions if information is missing;
+            - recommended next label: needs-triage, needs-info, or ready-for-agent.
+            Do not modify code, labels, or other issues. Keep the comment focused on triage.
