@@ -81,6 +81,8 @@ export interface components {
             end: string;
             guestName: string;
             guestEmail: string;
+            /** @description Optional conversation topic. The 200-character limit applies after trimming. */
+            topic?: string;
         };
         BookingConflictError: {
             /** @enum {string} */
@@ -93,6 +95,8 @@ export interface components {
             start: string;
             guestName: string;
             guestEmail: string;
+            /** @description Optional conversation topic. The 200-character limit applies after trimming. */
+            topic?: string;
         };
         HealthResponse: {
             /** @enum {string} */

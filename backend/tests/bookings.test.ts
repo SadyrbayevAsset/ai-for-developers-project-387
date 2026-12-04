@@ -146,4 +146,190 @@ describe('bookings', () => {
 
     expect(response.statusCode).toBe(409);
   });
+
+  it('creates a booking with a trimmed topic', async () => {
+    const { id } = await createMeetingType(60);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: '  Подготовка к собеседованию  ',
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const body = response.json<{ topic?: string }>();
+    expect(body.topic).toBe('Подготовка к собеседованию');
+  });
+
+  it('treats a whitespace-only topic as absent', async () => {
+    const { id } = await createMeetingType(60);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: '   \t  ',
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const body = response.json<{ id: string; topic?: string }>();
+    expect(body).not.toHaveProperty('topic');
+    expect(bookings.find((booking) => booking.id === body.id)).not.toHaveProperty('topic');
+  });
+
+  it('creates a booking without a topic and omits the field', async () => {
+    const { id } = await createMeetingType(60);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const body = response.json<{ topic?: string }>();
+    expect(body).not.toHaveProperty('topic');
+  });
+
+  it('accepts a topic of exactly 200 characters after trimming', async () => {
+    const { id } = await createMeetingType(60);
+    const topic = 'a'.repeat(200);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: `  ${topic}  `,
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const body = response.json<{ topic?: string }>();
+    expect(body.topic).toBe(topic);
+    expect(body.topic).toHaveLength(200);
+  });
+
+  it('rejects a topic longer than 200 characters after trimming', async () => {
+    const { id } = await createMeetingType(60);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: `  ${'a'.repeat(201)}  `,
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it('rejects a non-string topic', async () => {
+    const { id } = await createMeetingType(60);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: 123,
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it.each([
+    ['a non-string topic', 123],
+    ['a topic longer than 200 characters after trimming', `  ${'a'.repeat(201)}  `],
+  ])(
+    'returns 400 instead of 409 for a conflicting slot with %s',
+    async (_label, topic) => {
+      const { id } = await createMeetingType(60);
+
+      await app.inject({
+        method: 'POST',
+        url: '/bookings',
+        payload: {
+          meetingTypeId: id,
+          start: '2026-12-01T10:00:00.000Z',
+          guestName: 'Alice',
+          guestEmail: 'alice@example.com',
+        },
+      });
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/bookings',
+        payload: {
+          meetingTypeId: id,
+          start: '2026-12-01T10:00:00.000Z',
+          guestName: 'Bob',
+          guestEmail: 'bob@example.com',
+          topic,
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+    }
+  );
+
+  it('lists topics only for bookings that have them', async () => {
+    const { id } = await createMeetingType(30);
+
+    await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: 'Обсудить проект',
+      },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T11:00:00.000Z',
+        guestName: 'Bob',
+        guestEmail: 'bob@example.com',
+      },
+    });
+
+    const response = await app.inject({ method: 'GET', url: '/bookings' });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json<Array<{ guestName: string; topic?: string }>>();
+    expect(body.find((booking) => booking.guestName === 'Alice')?.topic).toBe('Обсудить проект');
+    expect(body.find((booking) => booking.guestName === 'Bob')).not.toHaveProperty('topic');
+  });
 });

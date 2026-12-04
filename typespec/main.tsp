@@ -40,6 +40,10 @@ model Booking {
   end: utcDateTime;
   guestName: string;
   guestEmail: string;
+
+  @doc("Optional conversation topic. The 200-character limit applies after trimming.")
+  @maxLength(200)
+  topic?: string;
 }
 
 model BookingInput {
@@ -47,6 +51,10 @@ model BookingInput {
   start: utcDateTime;
   guestName: string;
   guestEmail: string;
+
+  @doc("Optional conversation topic. The 200-character limit applies after trimming.")
+  @maxLength(200)
+  topic?: string;
 }
 
 model BookingConflictError {
