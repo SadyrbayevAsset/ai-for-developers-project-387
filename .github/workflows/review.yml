@@ -35,7 +35,7 @@ jobs:
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         run: |
-          PROMPT=$(cat <<'EOF'
+          cat <<'EOF' > prompt.txt
           You are an independent code reviewer for a calendar booking service.
           Review the current pull request diff against the criteria in REVIEW.md.
           Read the linked issue and specification from the PR description if available.
@@ -43,8 +43,7 @@ jobs:
           Leave a concise review comment in Russian with a verdict and, if needed, 2-4 specific, non-blocking observations.
           Do not modify code, labels, or merge the PR.
           EOF
-          )
-          $HOME/.opencode/bin/opencode run --prompt "$PROMPT" --non-interactive > review.txt 2>&1 || true
+          $HOME/.opencode/bin/opencode run "$(cat prompt.txt)" > review.txt 2>&1 || true
           cat review.txt
 
       - name: Post review comment
