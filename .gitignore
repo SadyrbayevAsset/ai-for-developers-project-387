@@ -35,3 +35,7 @@ openapi.yaml
 # Playwright
 test-results/
 e2e/test-results/
+
+# Audit reports
+reports/
+.lighthouseci/

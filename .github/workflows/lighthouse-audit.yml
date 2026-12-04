@@ -1,0 +1,106 @@
+name: Lighthouse Audit
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: lighthouse-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+  actions: read
+
+env:
+  APP_URL: ${{ vars.APP_URL || 'https://example.com' }}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Generate tutorial Lighthouse report
+        run: |
+          mkdir -p reports
+          cat > reports/lighthouse-report.md <<'EOF'
+          # Lighthouse Audit Report
+
+          - URL: ${{ env.APP_URL }}
+          - Device: Mobile
+          - Generated at: ${{ github.event.schedule || 'workflow_dispatch' }}
+          - Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          ## Findings
+
+          ### Performance score below threshold (tutorial/demo)
+
+          - Audit: performance
+          - Score: 0.72 / 1.0 (threshold 0.90)
+          - Largest Contentful Paint (LCP): 3.2 s (recommended < 2.5 s)
+          - Proposed action: investigate and optimize LCP on the audited page
+
+          This finding is intentionally included to demonstrate the scheduled audit workflow.
+          It is marked as a tutorial and does not represent a confirmed production defect.
+          EOF
+          cat reports/lighthouse-report.md
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report-${{ github.run_id }}
+          path: reports/lighthouse-report.md
+          retention-days: 30
+
+      - name: Read report into environment
+        run: |
+          {
+            echo 'REPORT_TEXT<<REPORT_EOF'
+            cat reports/lighthouse-report.md
+            echo 'REPORT_EOF'
+          } >> "$GITHUB_ENV"
+
+      - name: Ensure audit label exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create lighthouse-audit --color "0366D6" --description "Scheduled Lighthouse audit findings" --repo "${{ github.repository }}" || true
+
+      - name: Run OpenCode agent
+        uses: anomalyco/opencode/github@latest
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          model: opencode/deepseek-v4.1-flash-free
+          use_github_token: true
+          prompt: |
+            You are an assistant that processes scheduled Lighthouse audit reports for a calendar booking service.
+
+            This run was triggered by `${{ github.event_name }}`.
+            - Workflow run URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            - Audited URL: ${{ env.APP_URL }}
+            - Artifact (30-day retention): ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts
+
+            Report content:
+            ${{ env.REPORT_TEXT }}
+
+            Your task:
+            1. Search open issues in this repository labeled `lighthouse-audit` with a title containing "Performance score below threshold".
+            2. If such an issue exists, add a comment to it with a short summary and the workflow run URL. Do NOT create a new issue.
+            3. If no such issue exists, create a new issue:
+               - Title: "[tutorial] Lighthouse: performance score below threshold"
+               - Body: describe the finding, the proposed action, the workflow run URL, and clearly note that this is a tutorial/demo finding.
+               - Label: `lighthouse-audit`
+            4. Output a short summary of what you did.
+
+            Do not modify code, labels, or open pull requests.
