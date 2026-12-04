@@ -30,6 +30,7 @@ export function BookingFormPage() {
 
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
+  const [topic, setTopic] = useState("");
 
   useEffect(() => {
     if (!meetingTypeId) return;
@@ -58,12 +59,15 @@ export function BookingFormPage() {
     setSubmitting(true);
     setError(null);
 
+    const trimmedTopic = topic.trim();
+
     const { error: apiError } = await api.POST("/bookings", {
       body: {
         meetingTypeId,
         start: decodeURIComponent(slotStart),
         guestName,
         guestEmail,
+        ...(trimmedTopic ? { topic: trimmedTopic } : {}),
       },
     });
 
@@ -134,6 +138,20 @@ export function BookingFormPage() {
                 required
                 data-testid="guest-email-input"
               />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="topic">Тема разговора</Label>
+              <Input
+                id="topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                maxLength={200}
+                placeholder="О чём будет разговор?"
+                data-testid="topic-input"
+              />
+              <p className="text-muted-foreground text-sm">
+                Рекомендуем указать тему, чтобы владелец подготовился к звонку. Максимум 200 символов.
+              </p>
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
             <div className="flex gap-3">
