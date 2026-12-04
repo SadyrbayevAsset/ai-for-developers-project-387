@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { AdminPage } from "../src/pages/admin";
+import type { components } from "../src/generated/sdk";
+
+type Booking = components["schemas"]["Booking"];
+type MeetingType = components["schemas"]["MeetingType"];
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 
 vi.mock("@/lib/api", () => ({ api: { GET: get } }));
 
-const meetingTypes = [
+const meetingTypes: MeetingType[] = [
   {
     id: "type-1",
     name: "Консультация",
@@ -15,7 +19,7 @@ const meetingTypes = [
   },
 ];
 
-function mockBookings(bookings: unknown[]) {
+function mockBookings(bookings: Booking[]) {
   get.mockImplementation(async (url: string) => {
     if (url === "/meeting-types") {
       return { data: meetingTypes, error: undefined };

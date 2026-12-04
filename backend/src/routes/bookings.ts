@@ -12,16 +12,21 @@ function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): boolean {
   return aStart < bEnd && bStart < aEnd;
 }
 
-function normalizeTopic(topic: unknown): { topic?: string; error?: string } {
-  if (topic === undefined) return {};
-  if (typeof topic !== 'string') return { error: 'topic must be a string' };
+type NormalizedTopic = { ok: true; topic?: string } | { ok: false; error: string };
+
+function normalizeTopic(topic: unknown): NormalizedTopic {
+  if (topic === undefined) return { ok: true };
+  if (typeof topic !== 'string') return { ok: false, error: 'topic must be a string' };
 
   const trimmed = topic.trim();
   if (trimmed.length > MAX_TOPIC_LENGTH) {
-    return { error: `topic must be at most ${MAX_TOPIC_LENGTH} characters` };
+    return {
+      ok: false,
+      error: `topic must be at most ${MAX_TOPIC_LENGTH} characters`,
+    };
   }
 
-  return trimmed ? { topic: trimmed } : {};
+  return trimmed ? { ok: true, topic: trimmed } : { ok: true };
 }
 
 export async function bookingRoutes(app: FastifyInstance) {
@@ -33,11 +38,6 @@ export async function bookingRoutes(app: FastifyInstance) {
     '/',
     async (request, reply) => {
       const { meetingTypeId, start, guestName, guestEmail, topic } = request.body;
-
-      const normalizedTopic = normalizeTopic(topic);
-      if (normalizedTopic.error) {
-        return reply.status(400).send({ error: normalizedTopic.error });
-      }
 
       const meetingType = meetingTypes.find((mt) => mt.id === meetingTypeId);
       if (!meetingType) {
@@ -69,6 +69,11 @@ export async function bookingRoutes(app: FastifyInstance) {
           code: 'BOOKING_CONFLICT',
           message: 'Selected time slot overlaps with an existing booking',
         });
+      }
+
+      const normalizedTopic = normalizeTopic(topic);
+      if (!normalizedTopic.ok) {
+        return reply.status(400).send({ error: normalizedTopic.error });
       }
 
       const booking: Booking = {

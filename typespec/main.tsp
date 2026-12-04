@@ -40,6 +40,8 @@ model Booking {
   end: utcDateTime;
   guestName: string;
   guestEmail: string;
+
+  @maxLength(200)
   topic?: string;
 }
 
@@ -48,6 +50,8 @@ model BookingInput {
   start: utcDateTime;
   guestName: string;
   guestEmail: string;
+
+  @maxLength(200)
   topic?: string;
 }
 

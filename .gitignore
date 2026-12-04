@@ -30,6 +30,7 @@ npm-debug.log*
 # Generated OpenAPI
 openapi.yaml
 */openapi.yaml
+!openapi/openapi.yaml
 
 # Playwright
 test-results/
