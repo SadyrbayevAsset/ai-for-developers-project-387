@@ -40,6 +40,7 @@ model Booking {
   end: utcDateTime;
   guestName: string;
   guestEmail: string;
+  topic?: string;
 }
 
 model BookingInput {
@@ -47,6 +48,7 @@ model BookingInput {
   start: utcDateTime;
   guestName: string;
   guestEmail: string;
+  topic?: string;
 }
 
 model BookingConflictError {
