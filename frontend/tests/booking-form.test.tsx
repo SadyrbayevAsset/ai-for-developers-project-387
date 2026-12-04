@@ -94,4 +94,19 @@ describe("BookingFormPage topic", () => {
 
     expect(body).not.toHaveProperty("topic");
   });
+
+  it("shows a hint that filling the topic is recommended", async () => {
+    await screen.findByText("Консультация");
+
+    expect(screen.getByText(/Рекомендуем указать тему/)).toBeInTheDocument();
+    expect(screen.getByText(/Максимум 200 символов/)).toBeInTheDocument();
+  });
+
+  it("limits the topic input to 200 characters", async () => {
+    await screen.findByText("Консультация");
+    const input = screen.getByTestId("topic-input");
+
+    expect(input).toHaveAttribute("maxlength", "200");
+    expect((input as HTMLInputElement).maxLength).toBe(200);
+  });
 });

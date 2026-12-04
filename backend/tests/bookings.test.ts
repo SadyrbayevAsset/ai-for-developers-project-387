@@ -207,6 +207,28 @@ describe('bookings', () => {
     expect(body).not.toHaveProperty('topic');
   });
 
+  it('accepts a topic of exactly 200 characters after trimming', async () => {
+    const { id } = await createMeetingType(60);
+    const topic = 'a'.repeat(200);
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/bookings',
+      payload: {
+        meetingTypeId: id,
+        start: '2026-12-01T10:00:00.000Z',
+        guestName: 'Alice',
+        guestEmail: 'alice@example.com',
+        topic: `  ${topic}  `,
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const body = response.json<{ topic?: string }>();
+    expect(body.topic).toBe(topic);
+    expect(body.topic).toHaveLength(200);
+  });
+
   it('rejects a topic longer than 200 characters after trimming', async () => {
     const { id } = await createMeetingType(60);
 
