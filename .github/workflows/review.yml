@@ -43,7 +43,7 @@ jobs:
           Leave a concise review comment in Russian with a verdict and, if needed, 2-4 specific, non-blocking observations.
           Do not modify code, labels, or merge the PR.
           EOF
-          $HOME/.opencode/bin/opencode run "$(cat prompt.txt)" > review.txt 2>&1 || true
+          $HOME/.opencode/bin/opencode run --model opencode/deepseek-v4.1-flash-free "$(cat prompt.txt)" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > review.txt || true
           cat review.txt
 
       - name: Post review comment
