@@ -1,0 +1,48 @@
+name: OpenCode Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+concurrency:
+  group: opencode-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+  actions: read
+  checks: read
+  statuses: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >
+      github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.user.login == 'SadyrbayevAsset' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run OpenCode reviewer
+        uses: anomalyco/opencode/github@latest
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          model: opencode/deepseek-v4.1-flash
+          prompt: |
+            You are an independent code reviewer for a calendar booking service.
+            Review the current pull request diff against the criteria in REVIEW.md.
+            Read the linked issue and specification from the PR description if available.
+            Focus on correctness, tests, generated artifacts, lint/typecheck status, risk, and commit messages.
+            Leave review comments in Russian as a single PR comment.
+            Do not modify code, labels, or merge the PR.

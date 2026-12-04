@@ -17,12 +17,55 @@ permissions:
   id-token: write
   issues: write
   pull-requests: write
+  actions: read
 
 jobs:
+  budget:
+    runs-on: ubuntu-latest
+    outputs:
+      exhausted: ${{ steps.check.outputs.exhausted }}
+      reason: ${{ steps.check.outputs.reason }}
+    steps:
+      - name: Check PR budget
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request_review_comment" ]; then
+            BRANCH="${{ github.event.pull_request.head.ref }}"
+            COUNT=$(gh run list --repo "${{ github.repository }}" --workflow="OpenCode Agent" --branch="$BRANCH" --json databaseId --jq 'length')
+            echo "Runs on branch $BRANCH: $COUNT"
+            if [ "$COUNT" -ge 3 ]; then
+              echo "exhausted=true" >> "$GITHUB_OUTPUT"
+              echo "reason=limit_exhausted" >> "$GITHUB_OUTPUT"
+            else
+              echo "exhausted=false" >> "$GITHUB_OUTPUT"
+              echo "reason=within_budget" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "exhausted=false" >> "$GITHUB_OUTPUT"
+            echo "reason=no_budget_limit_for_issues" >> "$GITHUB_OUTPUT"
+          fi
+
+  report-limit:
+    runs-on: ubuntu-latest
+    needs: budget
+    if: needs.budget.outputs.exhausted == 'true'
+    steps:
+      - name: Report budget exhausted
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          SHA="${{ github.event.pull_request.head.sha }}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "Бюджет запусков агента для этого PR исчерпан. Причина: limit_exhausted. SHA: $SHA. Логи: $RUN_URL. Дальнейшие действия требуют участия человека."
+
   opencode:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: >
+    needs: budget
+    if: needs.budget.outputs.exhausted == 'false' && (
       (
         github.event_name == 'issue_comment' &&
         github.event.comment.user.type != 'Bot' &&
@@ -39,6 +82,7 @@ jobs:
         github.event.issue.user.login == 'SadyrbayevAsset' &&
         !contains(github.event.issue.labels.*.name, 'ready-for-agent')
       )
+    )
     steps:
       - name: Checkout
         uses: actions/checkout@v6
