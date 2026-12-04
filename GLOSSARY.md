@@ -24,7 +24,7 @@ A reservation of a slot by a guest. Includes the guest's name and contact inform
 
 ## Topic
 
-An optional free-text description of what a guest wants to discuss during a booking («тема разговора»), shown to the calendar owner next to the booking. Limited to 200 characters; surrounding whitespace is trimmed, and an empty value means no topic was provided.
+An optional free-text description of what a guest wants to discuss during a booking («тема разговора»), shown to the calendar owner next to the booking. Surrounding whitespace is trimmed; the 200-character limit applies to the trimmed value, and an empty value means no topic was provided.
 
 ## Home page
 

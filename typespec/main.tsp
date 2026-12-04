@@ -41,6 +41,7 @@ model Booking {
   guestName: string;
   guestEmail: string;
 
+  @doc("Optional conversation topic. The 200-character limit applies after trimming.")
   @maxLength(200)
   topic?: string;
 }
@@ -51,6 +52,7 @@ model BookingInput {
   guestName: string;
   guestEmail: string;
 
+  @doc("Optional conversation topic. The 200-character limit applies after trimming.")
   @maxLength(200)
   topic?: string;
 }

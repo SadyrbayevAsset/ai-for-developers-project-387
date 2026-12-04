@@ -18,6 +18,7 @@ function normalizeTopic(topic: unknown): NormalizedTopic {
   if (topic === undefined) return { ok: true };
   if (typeof topic !== 'string') return { ok: false, error: 'topic must be a string' };
 
+  // The 200-character limit applies to the trimmed value, not the raw input.
   const trimmed = topic.trim();
   if (trimmed.length > MAX_TOPIC_LENGTH) {
     return {

@@ -136,6 +136,7 @@ components:
         topic:
           type: string
           maxLength: 200
+          description: Optional conversation topic. The 200-character limit applies after trimming.
     BookingConflictError:
       type: object
       required:
@@ -168,6 +169,7 @@ components:
         topic:
           type: string
           maxLength: 200
+          description: Optional conversation topic. The 200-character limit applies after trimming.
     HealthResponse:
       type: object
       required:
